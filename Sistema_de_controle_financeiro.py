@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import datetime
 
 def cadastrar_categoria():
 
@@ -79,7 +80,13 @@ def registrar_receita():
         print('Digite apenas números para compor o valor da receita.')
         conexao.close()
         return
-    data_transacao = input('Digite a data referente à receita. Utilize barras no formato dia/mês/ano: ').strip()
+    try: 
+        data_transacao = datetime.strptime(input('Digite a data referente à receita no formato AAAA-MM-DD: ').strip(),
+        '%Y-%m-%d')
+    except ValueError:
+        print('Digite uma data no formato adequado.')
+        conexao.close()
+        return
     try:
         id_categoria = int(input('Digite o id da categoria da receita: ').strip())
     except ValueError:
@@ -96,6 +103,8 @@ def registrar_receita():
         print('O texto da descrição precisa conter pelo menos uma letra.')
         conexao.close()
         return
+
+    data_transacao = data_transacao.strftime('%Y-%m-%d')
 
     cursor.execute('''
     SELECT * FROM categorias WHERE id=?;
@@ -145,7 +154,13 @@ def registrar_despesa():
         print('Digite apenas números para compor o valor da despesa.')
         conexao.close()
         return
-    data_transacao = input('Digite a data referente à despesa. Utilize barras no formato dia/mês/ano: ').strip()
+    try:
+        data_transacao = datetime.strptime(input('Digite a data referente à despesa no formato AAAA-MM-DD: ').strip(),
+        '%Y-%m-%d')
+    except ValueError:
+        print('Digite uma data no formato adequado.')
+        conexao.close()
+        return
     try:
         id_categoria = int(input('Digite o id da categoria da despesa: ').strip())
     except ValueError:
@@ -162,6 +177,8 @@ def registrar_despesa():
         print('O texto da descrição precisa conter pelo menos uma letra.')
         conexao.close()
         return
+
+    data_transacao = data_transacao.strftime('%Y-%m-%d')
 
     cursor.execute('''
     SELECT * FROM categorias WHERE id=?;
@@ -227,11 +244,91 @@ def listar_transações():
 
     conexao.close()
 
-def consultar_transacoes_por_catgoria():
-    pass
+def consultar_transacoes_por_categoria():
+
+    conexao = sqlite3.connect('registros_financeiros.db')
+
+    cursor = conexao.cursor()
+
+    categoria_desejada = input('Digite o nome da categoria para verificar as transações: ').strip()
+
+    cursor.execute('''
+    SELECT * FROM categorias WHERE nome=?;
+    ''', (categoria_desejada,))
+
+    categoria_encontrada = cursor.fetchone()
+
+    if not categoria_encontrada:
+        print('Categoria não encontrada nos registros.')
+        conexao.close()
+        return
+
+    cursor.execute('''
+    SELECT transacoes.descricao, transacoes.valor, transacoes.tipo, transacoes.data
+    FROM transacoes
+    JOIN categorias
+    ON transacoes.categoria_id = categorias.id 
+    WHERE categorias.nome= ?;
+    ''',(categoria_desejada,))
+
+    categoria_selecionada = cursor.fetchall()
+
+    if categoria_selecionada:
+        for categoria in categoria_selecionada:
+            print(f'{categoria[0]} - Valor: R$ {categoria[1]} - Tipo: {categoria[2]} - Data: {categoria[3]}.')
+        print('Estas são todas as transações registradas registradas nesta categoria.')
+    else:
+        print('Nenhuma transação cadastrada nessa categoria até o momento.')
+
+    conexao.close()
+
 
 def consultar_transacoes_por_periodo():
-    pass
+    conexao = sqlite3.connect('registros_financeiros.db')
+
+    cursor = conexao.cursor()
+
+    try:
+        data_inicio = datetime.strptime(input('Digite a data inicial no formato AAAA-MM-DD: ').strip(),
+        '%Y-%m-%d'
+        )
+
+        data_final = datetime.strptime(input('Digite a data final no formato AAAA-MM-DD ').strip(),
+        '%Y-%m-%d'
+        )
+        
+    except ValueError:
+        print('Digite uma data válida no formato AAAA-MM-DD.')
+        conexao.close()
+        return
+    
+    if data_inicio > data_final:
+        print('A data de início do período não pode ser posterior à data final.')
+        conexao.close()
+        return
+
+    data_inicio = data_inicio.strftime('%Y-%m-%d')
+    data_final = data_final.strftime('%Y-%m-%d')    
+
+    cursor.execute('''
+    SELECT categorias.nome, transacoes.descricao, transacoes.valor, transacoes.tipo
+    FROM transacoes
+    JOIN categorias
+    ON transacoes.categoria_id = categorias.id
+    WHERE transacoes.data BETWEEN ? AND ?;
+    ''', (data_inicio, data_final))
+
+    transacoes_encontradas = cursor.fetchall()
+
+    if transacoes_encontradas:
+        print(f'Estas são todas as transações cadastradas no período de {data_inicio} a {data_final}')
+        for transacao in transacoes_encontradas:
+            print(f'{transacao[0]} - Descrição: {transacao[1]} - Valor: R$ {transacao[2]} - Tipo: {transacao[3]}.')
+    else:
+        print(f'Nenhuma transação cadastrada no período entre os dias {data_inicio} e {data_final}.')
+
+    conexao.close()
+
 
 def exibir_resumo_financeiro():
     pass
@@ -280,7 +377,7 @@ def menu():
         elif opcao == 5:
             listar_transações()
         elif opcao == 6:
-            consultar_transacoes_por_catgoria()
+            consultar_transacoes_por_categoria()
         elif opcao == 7:
             consultar_transacoes_por_periodo()
         elif opcao == 8:
