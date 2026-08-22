@@ -104,6 +104,11 @@ def registrar_receita():
         conexao.close()
         return
 
+    if valor_transacao <= 0:
+        print('Não incluir valores negativos.')
+        conexao.close()
+        return
+
     data_transacao = data_transacao.strftime('%Y-%m-%d')
 
     cursor.execute('''
@@ -178,6 +183,11 @@ def registrar_despesa():
         conexao.close()
         return
 
+    if valor_transacao <= 0:
+        print('Não incluir valores negativos.')
+        conexao.close()
+        return
+
     data_transacao = data_transacao.strftime('%Y-%m-%d')
 
     cursor.execute('''
@@ -217,7 +227,7 @@ def registrar_despesa():
     conexao.close()
     
 
-def listar_transações():
+def listar_transacoes():
     conexao = sqlite3.connect('registros_financeiros.db')
 
     cursor = conexao.cursor()
@@ -276,7 +286,7 @@ def consultar_transacoes_por_categoria():
     if categoria_selecionada:
         for categoria in categoria_selecionada:
             print(f'{categoria[0]} - Valor: R$ {categoria[1]} - Tipo: {categoria[2]} - Data: {categoria[3]}.')
-        print('Estas são todas as transações registradas registradas nesta categoria.')
+        print('Estas são todas as transações registradas nesta categoria.')
     else:
         print('Nenhuma transação cadastrada nessa categoria até o momento.')
 
@@ -364,7 +374,7 @@ def exibir_resumo_financeiro():
 
     conexao.close()
 
-def exbir_gastos_por_categoria():
+def exibir_gastos_por_categoria():
 
     conexao = sqlite3.connect('registros_financeiros.db')
 
@@ -430,7 +440,7 @@ def encerrar_programa():
 
 def menu():
     while True:
-        print('==== Menu do Sistema de Pedidos ====')
+        print('==== SISTEMA DE CONTROLE FINANCEIRO ====')
         print('Confira as opções abaixo:')
         print('1. Cadastrar uma categoria')
         print('2. Listar categorias cadastradas')
@@ -460,7 +470,7 @@ def menu():
         elif opcao == 4:
             registrar_despesa()
         elif opcao == 5:
-            listar_transações()
+            listar_transacoes()
         elif opcao == 6:
             consultar_transacoes_por_categoria()
         elif opcao == 7:
@@ -468,7 +478,7 @@ def menu():
         elif opcao == 8:
             exibir_resumo_financeiro()
         elif opcao == 9:
-            exbir_gastos_por_categoria()
+            exibir_gastos_por_categoria()
         elif opcao == 10:
             excluir_transacao()
         elif opcao == 11:
