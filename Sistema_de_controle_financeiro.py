@@ -42,20 +42,190 @@ def cadastrar_categoria():
         print('Categoria adicionada com sucesso ao sistema!')
         conexao.commit()
         conexao.close()
-        
-
 
 def listar_categorias():
-    pass
+
+    conexao = sqlite3.connect('registros_financeiros.db')
+
+    cursor = conexao.cursor()
+
+    cursor.execute('''
+    SELECT * FROM categorias
+    '''
+    )
+
+    categorias_cadastradas = cursor.fetchall()
+
+    if categorias_cadastradas:
+
+        for categoria in categorias_cadastradas:
+            print(f'{categoria[0]}. {categoria[1]}')
+        print('Estas são todas as categorias cadastradas no sistema no momento.')
+    else:
+        print('Nenhuma categoria cadastrada no momento.')
+
+    conexao.close()
 
 def registrar_receita():
-    pass
+
+    conexao = sqlite3.connect('registros_financeiros.db')
+
+    cursor = conexao.cursor()
+
+    descricao = input('Digite uma descrição breve da transação: ').strip()
+    try:
+        valor_transacao = float(input('Digite o valor da receita: ').strip())
+    except ValueError:
+        print('Digite apenas números para compor o valor da receita.')
+        conexao.close()
+        return
+    data_transacao = input('Digite a data referente à receita. Utilize barras no formato dia/mês/ano: ').strip()
+    try:
+        id_categoria = int(input('Digite o id da categoria da receita: ').strip())
+    except ValueError:
+        print('Digite apenas números para compor o id categoria.')
+        conexao.close()
+        return
+
+    if not descricao:
+        print('Por favor, digite uma descrição para a receita cadastrada.')
+        conexao.close()
+        return
+
+    if not any(caractere.isalpha() for caractere in descricao):
+        print('O texto da descrição precisa conter pelo menos uma letra.')
+        conexao.close()
+        return
+
+    cursor.execute('''
+    SELECT * FROM categorias WHERE id=?;
+    ''',(id_categoria,)
+    )
+
+    categoria_confirmada = cursor.fetchone()
+
+
+    if categoria_confirmada:
+        cursor.execute('''
+        INSERT INTO transacoes (descricao, valor, tipo, data, categoria_id) VALUES (?,?,?,?,?);
+        ''', (descricao, valor_transacao, 'Receita', data_transacao, id_categoria)
+        )
+
+        conexao.commit()
+        
+        cursor.execute('''
+        SELECT * FROM transacoes WHERE data=? AND tipo=?;
+        ''', (data_transacao,'Receita')
+        )
+
+        nova_receita = cursor.fetchall()
+
+        if nova_receita:
+            print("Nova receita cadastrada. Estas são todas as receitas disponíveis na data cadastrada: ")
+            for receita in nova_receita:
+                print(f'{receita[0]}. {receita[1]} - Valor: {receita[2]} - Tipo: {receita[3]} - Data: {receita[4]} - Categoria: {receita[5]}')
+        else:
+            print('Erro. A receita não foi cadastrada.')
+
+
+    else:
+        print('O id digitado não pertence a uma das categorias cadastradas.')
+
+    conexao.close()
 
 def registrar_despesa():
-    pass
+    conexao = sqlite3.connect('registros_financeiros.db')
+    
+    cursor = conexao.cursor()
+    
+    descricao = input('Digite uma descrição breve da transação: ').strip()
+    try:
+        valor_transacao = float(input('Digite o valor da despesa: ').strip())
+    except ValueError:
+        print('Digite apenas números para compor o valor da despesa.')
+        conexao.close()
+        return
+    data_transacao = input('Digite a data referente à despesa. Utilize barras no formato dia/mês/ano: ').strip()
+    try:
+        id_categoria = int(input('Digite o id da categoria da despesa: ').strip())
+    except ValueError:
+        print('Digite apenas números para compor o id categoria.')
+        conexao.close()
+        return
+    
+    if not descricao:
+        print('Por favor, digite uma descrição para a despesa cadastrada.')
+        conexao.close()
+        return
+
+    if not any(caractere.isalpha() for caractere in descricao):
+        print('O texto da descrição precisa conter pelo menos uma letra.')
+        conexao.close()
+        return
+
+    cursor.execute('''
+    SELECT * FROM categorias WHERE id=?;
+    ''',(id_categoria,)
+    )
+
+    categoria_confirmada = cursor.fetchone()
+
+
+    if categoria_confirmada:
+        cursor.execute('''
+        INSERT INTO transacoes (descricao, valor, tipo, data, categoria_id) VALUES (?,?,?,?,?);
+        ''', (descricao, valor_transacao, 'Despesa', data_transacao, id_categoria)
+        )
+
+        conexao.commit()
+        
+        cursor.execute('''
+        SELECT * FROM transacoes WHERE data=? AND tipo=?;
+        ''', (data_transacao,'Despesa')
+        )
+
+        nova_despesa = cursor.fetchall()
+
+        if nova_despesa:
+            print("Nova despesa cadastrada. Estas são todas as despesas disponíveis na data cadastrada: ")
+            for despesa in nova_despesa:
+                print(f'{despesa[0]}. {despesa[1]} - Valor: {despesa[2]} - Tipo: {despesa[3]} - Data: {despesa[4]} - Categoria: {despesa[5]}')
+        else:
+            print('Erro. A despesa não foi cadastrada.')
+
+
+    else:
+        print('O id digitado não pertence a uma das categorias cadastradas.')
+
+    conexao.close()
+    
 
 def listar_transações():
-    pass
+    conexao = sqlite3.connect('registros_financeiros.db')
+
+    cursor = conexao.cursor()
+
+    cursor.execute('''
+    SELECT transacoes.descricao, 
+           transacoes.valor, 
+           transacoes.tipo, 
+           transacoes.data, 
+           categorias.nome
+    FROM transacoes
+    JOIN categorias
+    ON transacoes.categoria_id = categorias.id;
+    ''')
+
+    todas_as_transacoes = cursor.fetchall()
+
+    if todas_as_transacoes:
+        for transacao in todas_as_transacoes:
+            print(f'{transacao[0]} - R$ {transacao[1]} - {transacao[2]} - {transacao[3]} - Categoria: {transacao[4]}')
+        print('Estas são todas as transações listadas no sistema.')
+    else:
+        print("Nenhuma transação registrada no sistema.")
+
+    conexao.close()
 
 def consultar_transacoes_por_catgoria():
     pass
