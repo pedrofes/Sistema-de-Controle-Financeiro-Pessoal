@@ -393,7 +393,36 @@ def exbir_gastos_por_categoria():
     conexao.close()
 
 def excluir_transacao():
-    pass
+
+    conexao = sqlite3.connect('registros_financeiros.db')
+
+    cursor = conexao.cursor()
+
+    try:
+        transacao_excluida = int(input('Digite o número de id da transação que você deseja excluir do cadastro: ').strip())
+    except ValueError:
+        print('Digite apenas números.')
+        conexao.close()
+        return
+
+    cursor.execute('''
+    SELECT * FROM transacoes WHERE transacoes.id=?;''', (transacao_excluida,))
+
+    id_confirmado = cursor.fetchone()
+
+    if id_confirmado:
+        cursor.execute('''
+        DELETE FROM transacoes WHERE transacoes.id = ?; ''', (transacao_excluida,))
+
+        conexao.commit()
+
+        print('Transação excluída com sucesso!')
+
+    else:
+        print('ID para exclusão não encontrado no cadastro.')
+
+    conexao.close()
+
 
 def encerrar_programa():
     print('Programa encerrado.')
