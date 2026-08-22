@@ -331,10 +331,66 @@ def consultar_transacoes_por_periodo():
 
 
 def exibir_resumo_financeiro():
-    pass
+
+    conexao = sqlite3.connect('registros_financeiros.db')
+
+    cursor = conexao.cursor()
+
+    cursor.execute('''SELECT SUM (valor) FROM transacoes WHERE tipo=?;
+    ''',('Receita',))
+
+    total_receita = cursor.fetchone()[0]
+
+    if total_receita is None:
+        total_receita = 0
+        
+    cursor.execute('''SELECT SUM (valor) FROM transacoes WHERE tipo=?;
+    ''',('Despesa',))
+
+    total_despesa = cursor.fetchone()[0]
+
+    if total_despesa is None:
+        total_despesa = 0
+
+    if total_receita >= total_despesa:
+        print(f'Total das receitas: R$ {total_receita}')
+        print(f'Total das despesas: R$ {total_despesa}')
+        print(f'Saldo atual: R$ {total_receita - total_despesa}.')
+
+    else:
+        print(f'Total de despesas: R$ {total_despesa}')
+        print(f'Total das receitas: R$ {total_receita}')
+        print(f'Saldo atual: - R$ {total_despesa - total_receita}.')
+
+    conexao.close()
 
 def exbir_gastos_por_categoria():
-    pass
+
+    conexao = sqlite3.connect('registros_financeiros.db')
+
+    cursor = conexao.cursor()
+
+    cursor.execute('''
+    SELECT categorias.nome, SUM(transacoes.valor)
+    FROM transacoes
+    JOIN categorias
+    ON transacoes.categoria_id = categorias.id
+    WHERE transacoes.tipo = ?
+    GROUP BY categorias.nome;
+    ''', ('Despesa',))
+
+    gastos_por_categoria = cursor.fetchall()
+
+    if gastos_por_categoria:
+        print('==== GASTOS POR CATEGORIA ====')
+
+        for categoria in gastos_por_categoria:
+            print(f'{categoria[0]} - Total gasto: R$ {categoria[1]}')
+
+    else:
+        print('Nenhuma despesa cadastrada no sistema.')
+
+    conexao.close()
 
 def excluir_transacao():
     pass
